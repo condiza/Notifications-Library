@@ -1,12 +1,12 @@
----
-```markdown
-# 🚀 Notifications Library
 
-![Java 21](https://img.shields.io/badge/Java-21-orange.svg?style=for-the-badge&logo=openjdk)
-![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apache-maven&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)
+# Notifications Library
 
-Librería Java **agnóstica a frameworks** diseñada para unificar el envío de notificaciones. Proporciona una abstracción robusta que permite intercambiar canales (Email, SMS, Push) y proveedores (SendGrid, Twilio, Firebase) de manera transparente.
+  ![Java 21](https://img.shields.io/badge/Java-21-orange.svg?style=for-the-badge&logo=openjdk)
+    ![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apache-maven&logoColor=white)
+    ![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)
+
+    Librería Java agnóstica a frameworks diseñada para unificar el envío de notificaciones.
+    Proporciona una abstracción que permite intercambiar canales (Email, SMS, Push) y proveedores (SendGrid, Twilio, Firebase) de forma transparente.
 
 ---
 
