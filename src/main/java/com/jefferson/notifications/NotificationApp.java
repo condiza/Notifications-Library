@@ -42,6 +42,7 @@ public class NotificationApp {
 
             int option = scanner.nextInt();
             scanner.nextLine();
+            String affair = null;
 
             if (option == 0) {
                 System.out.println("Saliendo del sistema...");
@@ -72,11 +73,17 @@ public class NotificationApp {
                 System.out.print("Destinatario: ");
                 String recipient = scanner.nextLine();
 
+                if(option == 1) {
+                    System.out.print("Asusto: ");
+                    affair = scanner.nextLine();
+                }
+
                 System.out.print("Mensaje: ");
                 String message = scanner.nextLine();
 
                 NotificationRequest request = NotificationRequest.builder()
                         .recipient(recipient)
+                        .title(affair)
                         .message(message)
                         .build();
 
