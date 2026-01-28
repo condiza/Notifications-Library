@@ -10,6 +10,19 @@
 
 ---
 
+## 🐳 Docker (Ejecución Instantánea)
+El proyecto puede ejecutarse dentro de un contenedor Docker sin requerir Java o Maven instalados localmente. (`NotificationApp`)
+
+**1. Construir la imagen de la librería:**
+```
+docker build -t notifications-lib .
+```
+2. Ejecutar la aplicación de ejemplo:
+```
+docker run -it notifications-lib
+```
+---
+
 ## 🧠 Filosofía de Diseño y Arquitectura
 
 El diseño se basa en la **mantenibilidad** y el **desacoplamiento total**. Cumple con los principios **SOLID** y utiliza patrones de diseño clásicos para resolver la extensibilidad.
