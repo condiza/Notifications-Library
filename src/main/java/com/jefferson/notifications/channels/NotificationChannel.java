@@ -12,7 +12,7 @@ public interface NotificationChannel {
     //Envía una notificación de forma sincrónica.
     NotificationResponse send(NotificationRequest request);
 
-    // ejecuta el envio sincrono del hilo separado usando CompletableFuture
+    // ejecuta el envio asincrono del hilo separado usando CompletableFuture
     default CompletableFuture<NotificationResponse> sendAsync(NotificationRequest request) {
         return CompletableFuture.supplyAsync(() -> send(request));
     }

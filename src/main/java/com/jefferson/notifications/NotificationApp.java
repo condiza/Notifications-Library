@@ -3,58 +3,124 @@ package com.jefferson.notifications;
 import com.jefferson.notifications.channels.EmailChannel;
 import com.jefferson.notifications.channels.PushChannel;
 import com.jefferson.notifications.channels.SmsChannel;
-import com.jefferson.notifications.core.ChannelType;
 import com.jefferson.notifications.config.NotificationService;
+import com.jefferson.notifications.core.ChannelType;
 import com.jefferson.notifications.core.NotificationRequest;
 import com.jefferson.notifications.core.NotificationResponse;
 import com.jefferson.notifications.providers.MockFirebasePushProvider;
 import com.jefferson.notifications.providers.MockSendGridProvider;
 import com.jefferson.notifications.providers.MockTwilioSmsProvider;
 
-import java.util.concurrent.ExecutionException;
-// muestra del uso básico de la librería de notificaciones
+import java.util.Scanner;
+
 public class NotificationApp {
 
-    public static void main(String[] args) throws ExecutionException, InterruptedException {
+    public static void main(String[] args) {
 
-        // inicializacion del servicio de notificaciones
+        // se realiza el registro dinamico de las claves
         NotificationService service = new NotificationService();
 
-        // resgistro del los canales con su proveedor simulado
         service.registerChannel(ChannelType.EMAIL,
-                new EmailChannel(new MockSendGridProvider("SG.123456")));
+                new EmailChannel(new MockSendGridProvider("SG-KEY")));
 
         service.registerChannel(ChannelType.SMS,
-                new SmsChannel(new MockTwilioSmsProvider("AC_RE_987")));
+                new SmsChannel(new MockTwilioSmsProvider("TW-SID")));
 
         service.registerChannel(ChannelType.PUSH,
                 new PushChannel(new MockFirebasePushProvider()));
 
-        // construccion de una notificacion de email
-        NotificationRequest emailReq = NotificationRequest.builder()
-                .recipient("test@example.com")
-                .title("Bienvenida")
-                .message("Hola, gracias por unirte.")
+        Scanner scanner = new Scanner(System.in);
+
+        // creamos un menu para el envio de los mensajes por defecto o personalizados
+        while (true) {
+            System.out.println("\nSeleccione una opción:");
+            System.out.println("1. Enviar Email");
+            System.out.println("2. Enviar SMS");
+            System.out.println("3. Enviar Push");
+            System.out.println("4. Enviar mensajes por defecto");
+            System.out.println("0. Salir");
+
+            int option = scanner.nextInt();
+            scanner.nextLine();
+
+            if (option == 0) {
+                System.out.println("Saliendo del sistema...");
+                break;
+            }
+
+            if (option == 4) {
+                sendDefaultMessages(service);
+                continue;
+            }
+
+            ChannelType type = switch (option) {
+                case 1 -> ChannelType.EMAIL;
+                case 2 -> ChannelType.SMS;
+                case 3 -> ChannelType.PUSH;
+                default -> {
+                    System.out.println("Opción inválida");
+                    yield null;
+                }
+            };
+
+            if (type == null) continue;
+
+            NotificationResponse response;
+
+            // reintento en caso de fallo
+            do {
+                System.out.print("Destinatario: ");
+                String recipient = scanner.nextLine();
+
+                System.out.print("Mensaje: ");
+                String message = scanner.nextLine();
+
+                NotificationRequest request = NotificationRequest.builder()
+                        .recipient(recipient)
+                        .message(message)
+                        .build();
+
+                response = service.notify(type, request);
+
+                System.out.println(response);
+
+                if (!response.isSuccess()) {
+                    System.out.println("⚠ Error, intente nuevamente...\n");
+                }
+
+            } while (!response.isSuccess());
+        }
+    }
+
+
+    // envios de mensajes por defecto
+    private static void sendDefaultMessages(NotificationService service) {
+
+        System.out.println("Enviando mensajes por defecto...\n");
+
+        NotificationRequest emailRequest = NotificationRequest.builder()
+                .recipient("default@email.com")
+                .title("Mensaje por defecto")
+                .message("Este es un email por defecto")
                 .build();
 
-        // envio sincrono
-        System.out.println("--- Probando Email Sincrónico ---");
-        NotificationResponse response =
-                service.notify(ChannelType.EMAIL, emailReq);
-        System.out.println("Resultado: " + response);
-
-        // notificacion de SMS
-        System.out.println("\n--- Probando SMS Asíncrono ---");
-        NotificationRequest smsReq = NotificationRequest.builder()
-                .recipient("+51999888777")
-                .message("Tu código de verificación es 1234")
+        NotificationRequest smsRequest = NotificationRequest.builder()
+                .recipient("+51999999999")
+                .message("SMS por defecto")
                 .build();
 
-        // Envio asincrono
-        service.notifyAsync(ChannelType.SMS, smsReq)
-                .thenAccept(res -> System.out.println("Resultado Asíncrono SMS: " + res));
+        NotificationRequest pushRequest = NotificationRequest.builder()
+                .recipient("DEVICE_TOKEN_123")
+                .message("Push notification por defecto")
+                .build();
 
-        //espera para permitir finalizar la ejecucion asincrona
-        Thread.sleep(1000);
+        System.out.println("Email -> " +
+                service.notify(ChannelType.EMAIL, emailRequest));
+
+        System.out.println("SMS -> " +
+                service.notify(ChannelType.SMS, smsRequest));
+
+        System.out.println("Push -> " +
+                service.notify(ChannelType.PUSH, pushRequest));
     }
 }
